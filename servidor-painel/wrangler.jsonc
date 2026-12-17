@@ -1,0 +1,21 @@
+// Configuração do servidor do Primal TD na Cloudflare.
+// O token NÃO fica aqui: ele é cadastrado como "secret" (veja LEIA-ME.md).
+{
+  "name": "primal-td-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "primal-td",
+      // Troque pelo código que aparece quando você cria o banco (passo 3 do LEIA-ME.md).
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  // Limite de requisições por endereço de internet (por minuto).
+  "ratelimits": [
+    { "name": "LIMITE_PAINEL", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LIMITE_JOGO", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

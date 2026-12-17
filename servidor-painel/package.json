@@ -1,0 +1,16 @@
+{
+  "name": "primal-td-api",
+  "version": "1.0.0",
+  "description": "Servidor do Primal TD: registro de aberturas do jogo e API do Painel Primata",
+  "scripts": {
+    "dev": "wrangler dev",
+    "banco:local": "wrangler d1 execute primal-td --local --file=schema.sql",
+    "teste": "bash testar.sh",
+    "publicar": "wrangler deploy"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  },
+  "private": true
+}
