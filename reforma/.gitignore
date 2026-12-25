@@ -1,0 +1,5 @@
+ferramentas/tmp/
+ferramentas/node_modules/
+ferramentas/package*.json
+estudo/rato*
+estudo/malakor*

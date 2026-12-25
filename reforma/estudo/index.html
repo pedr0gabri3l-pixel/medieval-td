@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Reforma do Medieval TD</title>
+<meta name="claude:search" content="Plano visual da reforma de um jogo tower defense medieval, em português. Tem dois mapas 3D ao entardecer que giram com o mouse, um vale longo e uma espiral com três alturas de relevo, um teste para posicionar torres e ver quais ruas elas alcançam, cinco efeitos animados em estilo anime (buraco negro, fogo, gelo, explosão, projétil), comparação de antes e depois de dois personagens, decisões tomadas, análise de como o jogo funciona e a ordem do trabalho. Guia de arte, documento de design de jogo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#211729;--ink:#fbeedd;--soft:#d3bfc4;--line:#4a3752;--sun:#f6a55b;--deep:#2b1722;--hot:#ff3d77}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grenze,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,52px)}h2{font-size:clamp(30px,4vw,42px);margin-bottom:.5em}h3{font-size:24px;margin-bottom:.3em}
+p{margin:0 0 .9em;max-width:66ch}ul,ol{margin:0;padding-left:1.15em}li{margin-bottom:.45em;max-width:66ch}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,68px);padding-inline:max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.sun{background:var(--sun);color:var(--deep)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 56px}
+#cena{position:relative;height:min(66vh,640px);min-height:380px;background:#e79a62 url(vale.jpg) center/cover}
+#cena canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#cena canvas:active{cursor:grabbing}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px max(5vw,16px);background:#160e1d}
+.gr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-right:18px}.gr[hidden]{display:none}.gr b{font-weight:500;color:var(--soft)}
+#dica{position:absolute;max-width:242px;padding:8px 12px;background:#160e1d;color:#fbeedd;font-size:16px;line-height:1.35;pointer-events:none;z-index:2}
+.bar p{margin:0 0 0 auto;font-size:15px;color:var(--soft)}
+button{font:500 16px "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid #6b5170;background:none;color:var(--ink);cursor:pointer}
+button:hover{background:#38283f}button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--deep)}
+:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.idx{display:flex;gap:22px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line)}
+.idx a{flex:none;padding:10px 0;color:var(--soft);text-decoration:none}.idx a:hover{color:var(--ink);text-decoration:underline}
+dl{margin:0}dl>div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 20px;padding:11px 0;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+dt{font-weight:700}dd{margin:0}
+@media(max-width:520px){.pal{grid-template-columns:repeat(2,minmax(0,1fr))}.corte{overflow-x:auto}.corte svg{width:760px}dl>div{grid-template-columns:minmax(0,1fr)}}
+.fx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 18px}
+.fx figure{margin:0;grid-column:span 2}.fx figure:nth-child(-n+2){grid-column:span 3}
+.fx canvas{width:100%;aspect-ratio:1;display:block;background:#4d6157}.fx figure:nth-child(-n+2) canvas{aspect-ratio:3/2}
+.fx figcaption{padding-top:10px;font-size:16px;line-height:1.45}
+@media(max-width:640px){.fx{grid-template-columns:repeat(2,minmax(0,1fr))}.fx figure,.fx figure:nth-child(-n+2){grid-column:span 2}.fx canvas{aspect-ratio:3/2}}
+#duelo{position:relative;height:min(78vh,680px);margin-top:22px;background:#c98a72 url(fundo.jpg) center/cover;overflow:hidden}
+#duelo canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}#duelo.carrega::after{content:"Carregando o modelo";position:absolute;inset:auto 0 45%;text-align:center;color:#2b1722;font-weight:700}
+.risco{position:absolute;inset:0 auto 0 var(--x,50%);width:3px;margin-left:-1px;background:#fff6e0;pointer-events:none}.rot{position:absolute;top:14px;padding:4px 12px;background:#160e1d;color:#fbeedd;font-size:16px;pointer-events:none}.rot.e{left:14px}.rot.d{right:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 0 22px}.ctl label{display:flex;gap:12px;align-items:center;flex:1 1 240px}.ctl input{flex:1;height:44px;accent-color:var(--sun)}
+.pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-block:20px 8px}
+.pal div{height:112px;padding:10px;font-size:14px;line-height:1.25;display:flex;align-items:end}
+.waves{position:relative;margin:26px 0 0;padding:0;list-style:none}
+.waves li{display:grid;grid-template-columns:3.2em minmax(0,1fr);max-width:none;margin:0;padding:8px 0;border-top:1px solid var(--line)}
+.waves b{font:700 24px/1.1 Grenze,serif;color:var(--sun)}
+.scroll{overflow-x:auto}.mag{border-collapse:collapse;width:100%;min-width:620px;margin-top:14px}.mag th,.mag td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line);font-weight:400}.mag tbody th{font:700 20px/1.25 Grenze,serif;color:var(--sun)}.mag thead th{border:0;color:var(--soft);font-size:15px}.mag .num{white-space:nowrap}
+.steps{list-style:none;padding:0;display:grid;gap:0}.steps li{max-width:none;display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:4px 28px;padding:16px 0;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);margin:0}
+.steps h3{margin:0}.steps p{margin:0}@media(max-width:640px){.steps li{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}svg text{font:500 17px "Alegreya Sans",sans-serif;fill:var(--ink)}
+.note{font-size:15px;color:var(--soft)}.sun .note{color:#4d2a26}
+</style></head><body>
+<header>
+<div style="position:relative"><div id="cena" role="img" aria-label="Vale montanhoso ao entardecer, com estrada em curvas, torres ao lado dela, árvores e uma grande árvore dourada no fim do caminho"></div><div id="dica" role="status" hidden></div></div>
+<div class="bar"><span class="gr"><b>Mapa</b><button data-mapa="longo" aria-pressed="true">Vale longo</button><button data-mapa="espiral" aria-pressed="false">Espiral</button></span><span class="gr" id="relevos" hidden><b>Relevo</b><button data-relevo="baixo" aria-pressed="false">Baixo</button><button data-relevo="medio" aria-pressed="true">Médio</button><button data-relevo="alto" aria-pressed="false">Alto</button></span><p id="aviso" role="status"></p></div>
+<div class="bar" style="padding-top:0"><button id="v0" aria-pressed="true">Vista do jogo</button><button id="v1" aria-pressed="false">Mapa inteiro</button><button id="v2" aria-pressed="false">De perto</button><button id="pads" aria-pressed="false">Mostrar onde constrói</button><button id="testar" aria-pressed="false">Testar torres</button><span class="gr" id="tipos" hidden><button data-torre="arqueira" aria-pressed="true">Arqueira</button><button data-torre="canhao" aria-pressed="false">Canhão</button><button id="limpar">Limpar</button></span><p>Arraste para girar. É um estudo feito para esta página, não o jogo.</p></div>
+<div class="band"><div class="two"><h1>Um vale de verdade, desenhado como anime, sempre ao entardecer</h1><div><p>Essa é a direção da reforma do Medieval TD. O jogo continua sendo tower defense, com as mesmas torres, heróis e ondas. Mudam o terreno, a luz, os efeitos e a arte, para tudo parecer do mesmo mundo.</p><p>Continuamos na Unity. O começo depende de uma coisa: <a href="#comecar">o projeto Unity precisa chegar até mim</a>.</p></div></div></div>
+</header>
+<nav class="idx" aria-label="Partes da página"><a href="#decisoes">Decisões</a><a href="#estilo">Estilo</a><a href="#personagens">Personagens</a><a href="#efeitos">Efeitos</a><a href="#terreno">Terreno</a><a href="#magias">Magias</a><a href="#jogo">Como o jogo funciona</a><a href="#modos">O que sai</a><a href="#comecar">Ordem do trabalho</a></nav>
+
+<section class="band sun" id="decisoes"><h2>O que já está decidido e o que falta escolher</h2>
+<div class="two"><div><h3>Decidido por você</h3><dl>
+<div><dt>Terreno</dt><dd>Relevo realista, com elevações e vales. Acaba o chão liso.</dd></div>
+<div><dt>Tamanho</dt><dd>Mapa bem grande, com começo e fim. O caminho é longo e aproveita o terreno todo.</dd></div>
+<div><dt>Luz</dt><dd>Fim de tarde o tempo todo, quase anoitecendo.</dd></div>
+<div><dt>Arte</dt><dd>Traço de anime da imagem 3, misturado com a natureza pintada da imagem 4.</dd></div>
+<div><dt>Efeitos</dt><dd>Todos refeitos do zero.</dd></div>
+<div><dt>Personagens</dt><dd>A maioria fica e recebe o traço novo. Malakor será refeito com outro modelo.</dd></div>
+<div><dt>Construção</dt><dd>Livre em todo chão plano. Só não pode na pista, no morro e em cima de outra torre.</dd></div>
+<div><dt>Modo de jogo</dt><dd>Só um jogador, por enquanto.</dd></div>
+<div><dt>Mapas</dt><dd>Ficam dois: o Vale longo, novo, e a Vila em espiral, refeita com relevo. Saem o Vale do rio e o Labirinto de torres.</dd></div>
+<div><dt>Relevo da espiral</dt><dd>O jogador escolhe entre baixo, médio e alto. O médio já vem marcado.</dd></div>
+<div><dt>Magias</dt><dd>Os heróis lançam as magias sozinhos, sem botão.</dd></div></dl></div>
+<div><h3>Ainda em aberto</h3><dl>
+<div><dt>Torre no alto</dt><dd>Quem constrói em lugar alto poderia alcançar mais longe. Daria sentido ao relevo na estratégia.</dd></div>
+<div><dt>Tempestade</dt><dd>Hoje existe chuva com raios. Sugiro guardar para os chefes, sem perder o entardecer.</dd></div>
+<div><dt>Personagens</dt><dd>Falta a lista de quem fica, quem muda e quem é novo.</dd></div>
+<div><dt>História</dt><dd>Você disse que talvez mude. Não trava o começo.</dd></div>
+<div><dt>Mais exemplos</dt><dd>Você ainda vai mandar. Esta página muda junto.</dd></div></dl></div></div></section>
+
+<section class="band" id="estilo"><h2>O mundo é calmo, o poder é que grita</h2>
+<div class="two"><div><p>As duas referências de arte puxam para lados diferentes: uma é cor explodindo, a outra é natureza suave. Se as duas valerem para tudo, vira bagunça de novo. A regra que junta as duas é separar por função.</p><p>Chão, árvores e pedras usam cores pintadas e suaves. Rosa forte, azul elétrico e branco puro só aparecem em ataques e magias. Assim o jogador enxerga na hora o que está acontecendo.</p></div>
+<dl><div><dt>Imagens 1 e 2</dt><dd>A forma do chão: montanhas, encostas marcadas pela água, fundo de vale aberto. A forma é realista, a pintura não.</dd></div><div><dt>Imagem 3</dt><dd>Sombra dura em dois tons, contorno escuro, raios e energia com pontas. Vale para personagens, torres e efeitos.</dd></div><div><dt>Imagem 4</dt><dd>Folhas em massas pintadas, névoa clara ao fundo e luz atravessando as árvores. Vale para o cenário.</dd></div></dl></div>
+<div class="pal" id="pal"></div><p class="note">Usamos as referências como direção de estilo. Personagens, símbolos e cenários do jogo continuam próprios.</p></section>
+
+<section class="band" id="personagens"><h2>O mesmo personagem, agora do mesmo mundo</h2>
+<p>O modelo é o que já está no jogo. À esquerda, o modelo de hoje com uma luz comum. À direita, com o traço novo. Arraste o personagem para girar e a barra para comparar.</p>
+<div id="duelo"><i class="risco"></i><b class="rot e">Hoje</b><b class="rot d">Estilo novo</b></div>
+<div class="ctl"><button data-p="rato" aria-pressed="true">Rato Imperador</button><button data-p="malakor" aria-pressed="false">Malakor</button><label for="corte">Comparar<input id="corte" type="range" min="0" max="100" value="50"></label></div>
+<div class="two"><div><h3>O que mudou no Rato Imperador</h3><ul><li>A forma e a pose são as mesmas. Só mudaram a luz, a pintura e o contorno.</li><li>A textura foi simplificada em manchas de cor, sem a sujeira e o cinza de antes.</li><li>A sombra ficou roxa e dura, igual à das montanhas.</li><li>Não precisa ser refeito, só repintado.</li></ul></div>
+<div><h3>Malakor: repaginado agora, refeito depois</h3><ul><li>Como você não gosta desse modelo, isto é um teste de cor: corpo escuro arroxeado e rachaduras brilhando em rosa, a cor da magia.</li><li>O modelo novo sai do zero. Vale manter o que o faz ser reconhecido de longe: chifres, capa rasgada e brilho no peito.</li><li>O atual tem 101 mil triângulos, mais de três vezes o Rato Imperador. O novo deve ser bem mais leve.</li></ul></div></div>
+</section>
+
+<section class="band" id="efeitos" style="background:#160e1d"><h2>Cinco efeitos com o mesmo traço</h2>
+<p>São desenhados por código, sem pacote pronto. Todos seguem as mesmas regras: contorno escuro, poucos tons chapados, pontas afiadas e movimento em 12 quadros por segundo, como desenho animado.</p>
+<div class="fx" id="fx"></div>
+<p class="note" style="margin-top:22px">Primeira versão, para acertar o estilo. Na Unity eles ganham volume, luz no chão e partículas.</p></section>
+
+<section class="band" id="terreno"><h2>Construa onde quiser, mas alguns lugares valem mais</h2><div class="two" style="margin-bottom:34px"><div><p>O Vale longo tem 240 por 240 metros. A estrada vai e volta por ele e soma 1,2 quilômetro até a árvore. Não há lugar marcado para torre: o jogador escolhe em todo chão plano, que é cerca de 41% do mapa.</p><p>A estratégia vem do desenho da rua. Em quatro pontos do vale ela se aproxima dela mesma, e uma torre no meio pega a rua de cima e a de baixo.</p></div><div><h3>O que muda por ser grande</h3><ul><li><b>Tempo:</b> um inimigo a 3 metros por segundo levaria uns 6 minutos e meio para atravessar. Velocidade, intervalo das ondas e ouro precisam ser recalculados.</li><li><b>Câmera:</b> precisa afastar mais, correr pelo mapa e pular para onde há perigo.</li><li><b>Desempenho:</b> o que está longe usa modelos mais simples, para o jogo não ficar lento.</li></ul></div></div><div class="two" style="margin-bottom:34px"><div><h3>Teste você mesmo</h3><p>No topo da página, toque em “Testar torres” e depois no chão. O círculo é o alcance real que a torre tem hoje no jogo: 12,7 metros na Arqueira e 11,1 no Canhão. A rua coberta fica rosa.</p><p>Verde é chão livre. Listrado de amarelo é lugar forte, onde uma Arqueira só cobre dois trechos de rua ou mais.</p></div>
+<dl><div><dt>Meio de duas ruas</dt><dd>O mesmo inimigo passa pelo alcance duas vezes. É o melhor lugar para torres de dano.</dd></div><div><dt>Dentro da curva</dt><dd>O inimigo dá a volta em torno da torre e demora a sair do alcance. Bom para gelo e veneno.</dd></div><div><dt>Longe da rua</dt><dd>Pega pouco caminho, mas serve para torres de aura e para heróis de longo alcance, como o Rato Imperador, que hoje chega a 31,8 metros.</dd></div></dl></div>
+<div class="two" style="margin-bottom:34px"><div><h3>A espiral continua, agora subindo o morro</h3><p>O traçado é o mesmo da Vila em espiral do jogo, tirado dos dados dele e ampliado. A estrada passa de cerca de 815 para 1.060 metros. As voltas agora sobem até a árvore, que fica no ponto mais alto da estrada, e as casas da vila continuam ao lado do caminho. Quase todo o chão plano entre duas voltas é lugar forte.</p></div>
+<dl><div><dt>Relevo baixo</dt><dd>Morros de até 15 metros. É o mais fácil de enxergar, com 48% do mapa livre para construir.</dd></div><div><dt>Relevo médio</dt><dd>Até 37 metros. Tem cara de montanha, a estrada continua visível e sobram 27% do mapa para construir.</dd></div><div><dt>Relevo alto</dt><dd>Até 64 metros. É o mais bonito, mas só 13% do mapa fica livre e os picos escondem trechos da estrada.</dd></div></dl></div><h3>Montanha para olhar, chão plano para construir</h3>
+<div class="corte"><svg viewBox="0 0 1200 390" role="img" aria-label="Corte do vale: montanha, chão plano com torre, estrada baixa, outro chão plano com torre e montanha"><rect width="1200" height="390" fill="#e2935c"/><path d="M0 200 120 120 260 190 420 110 600 190 780 120 960 180 1200 90V390H0Z" fill="#b9736a"/><path d="M0 70Q60 60 110 120T230 190Q270 215 300 218H452Q480 222 500 268 512 290 540 290H690Q716 290 728 262 742 232 772 232H912Q950 228 1000 160T1110 70L1200 40V390H0Z" fill="#6f7a45"/><path d="M0 70Q60 60 110 120T230 190L200 230Q120 200 90 160T0 130ZM1200 40 1110 70Q1060 90 1000 160L1040 190Q1080 130 1200 110Z" fill="#57415a"/><path d="M500 268Q512 290 540 290H690Q716 290 728 262V390H500Z" fill="#c98a55"/><g fill="#efd9b8" stroke="#2b1722" stroke-width="4"><path d="M350 218 358 130H402L410 218Z"/><path d="M342 132 380 78 418 132Z" fill="#c8454f"/><path d="M812 232 820 144H864L872 232Z"/><path d="M804 146 842 92 880 146Z" fill="#c8454f"/><path d="M596 290Q590 244 616 238 642 244 636 290Z" fill="#46324f"/></g><g text-anchor="middle"><text x="110" y="300">Encosta: só paisagem</text><text x="380" y="264">Chão livre: torre</text><text x="616" y="340" style="fill:#2b1722">Estrada: inimigos</text><text x="842" y="278">Chão livre: torre</text><text x="1085" y="300">Encosta: só paisagem</text></g></svg></div>
+<div class="two" style="margin-top:32px"><div><h3>Por que não relevo em todo lugar</h3><p>Torre em ladeira fica torta e o jogador não entende onde pode clicar. Por isso o relevo forte fica nos morros. A estrada e o chão em volta dela sobem e descem devagar.</p><p>O relevo do estudo foi gerado simulando chuva que escorre e cava a terra, como nas imagens que você mandou.</p></div>
+<div><h3>O que precisa mudar no código</h3><ul><li><b>O alcance das torres cresce junto com o tamanho do mapa.</b> Sem mudar isso, num mapa grande cada torre cobriria muito mais rua do que hoje. Vou separar as duas contas.</li><li>O mapa já usa o terreno da Unity, e parte do código já consulta a altura do chão.</li><li>A construção só procura chão até 5 metros acima ou abaixo da altura do clique. Com montanhas, isso precisa mudar.</li><li>A mira da tempestade de raios supõe chão na altura zero. Também precisa mudar.</li><li>Tiros, armadilhas e barris rolando precisam de teste em subida e descida.</li></ul></div></div></section>
+
+<section class="band" id="magias"><h2>Os heróis lançam as magias sozinhos</h2>
+<div class="two"><div><p>Hoje as 16 magias dependem do clique. O código já tem uma chave para os poderes automáticos, mas ela está desligada e só vale para o primeiro poder de sete heróis. O texto de ajuda do jogo diz que já é automático, e isso está errado.</p></div><div><p>Só ligar a chave não basta: o herói gastaria a magia no primeiro inimigo fraco. Por isso cada uma terá um motivo para disparar. Se o grupo não se formar, o herói espera poucos segundos e usa assim mesmo, para não passar a onda parado.</p></div></div>
+<div class="scroll"><table class="mag"><thead><tr><th>Herói</th><th>Magia</th><th>Recarga</th><th>Quando ele lança (minha proposta)</th></tr></thead><tbody>
+<tr><th scope="rowgroup" rowspan="3">Solara</th><td><b>Nova Solar</b></td><td class="num">22 s</td><td>Três ou mais inimigos perto, ou um chefe</td></tr>
+<tr><td><b>Aura da Alvorada</b></td><td class="num">30 s</td><td>Há inimigos no alcance das torres que ela protege</td></tr>
+<tr><td><b>Purificação</b></td><td class="num">uma vez</td><td>Malakor condena uma torre ou fica imune</td></tr>
+<tr><th scope="rowgroup" rowspan="2">General-Barril</th><td><b>Carga de Barril</b></td><td class="num">20 s</td><td>Inimigo terrestre chega perto</td></tr>
+<tr><td><b>Barril Rolante</b></td><td class="num">25 s</td><td>Há um grupo na direção da estrada</td></tr>
+<tr><th scope="rowgroup" rowspan="1">Legião</th><td><b>Possessão</b></td><td class="num">30 s</td><td>Inimigo comum no alcance. Escolhe o mais forte</td></tr>
+<tr><th scope="rowgroup" rowspan="2">Rato Imperador</th><td><b>Rataria</b></td><td class="num">10 s</td><td>Inimigo terrestre no alcance</td></tr>
+<tr><td><b>Tiro de elite</b></td><td class="num">30 s</td><td>Mira sempre em quem tem mais vida</td></tr>
+<tr><th scope="rowgroup" rowspan="2">Monge</th><td><b>Punho da Montanha</b></td><td class="num">18 s</td><td>Inimigo terrestre chega perto</td></tr>
+<tr><td><b>Punho de Vento</b></td><td class="num">40 s</td><td>Há um grupo para jogar para trás</td></tr>
+<tr><th scope="rowgroup" rowspan="2">Magnetron</th><td><b>Atração Magnética</b></td><td class="num">24 s</td><td>Três ou mais inimigos no alcance</td></tr>
+<tr><td><b>Mecha</b></td><td class="num">60 s</td><td>Cai sozinho no trecho com mais inimigos</td></tr>
+<tr><th scope="rowgroup" rowspan="1">Thorne</th><td><b>Crescimento Predatório</b></td><td class="num">22 s</td><td>Inimigo terrestre passando na estrada perto dele</td></tr>
+<tr><th scope="rowgroup" rowspan="3">Paladino Negro</th><td><b>Juramento Partido</b></td><td class="num">14 s</td><td>Inimigo terrestre chega perto. Prefere chefe</td></tr>
+<tr><td><b>Último Juramento</b></td><td class="num">60 s</td><td>Só com chefe ou muitos inimigos, porque no fim ele paralisa uma torre</td></tr>
+<tr><td><b>Chuva de Raios</b></td><td class="num">60 s</td><td>Cai sozinha no maior grupo</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:18px">Os botões viram mostradores de recarga, para você ver quando a próxima magia sai. A Chuva de Raios e o Mecha, que hoje pedem um clique no mapa, passam a escolher o lugar.</p></section>
+
+<section class="band" id="jogo" style="background:#160e1d"><h2>As mecânicas que vamos manter</h2>
+<div class="two"><div><dl>
+<div><dt>Objetivo</dt><dd>Defender a Árvore da Alvorada por 100 ondas. Quem chega nela tira vidas. Se Malakor tocar nela, acaba a partida.</dd></div>
+<div><dt>Torres</dt><dd>Três famílias, até o nível 6. Arqueira segue para veneno ou trovão. Canhão segue para fogo ou gelo. Armadilha segue para lava, raio e outras linhas.</dd></div>
+<div><dt>Heróis</dt><dd>Solara, General-Barril, Legião, Rato Imperador, Monge, Magnetron, Thorne e Paladino Negro. Cada um tem um poder e dá versões próprias das torres.</dd></div>
+<div><dt>Ouro</dt><dd>Vem de inimigos, fim de onda e do Baú da Sorte, que corre pelo mapa.</dd></div>
+<div><dt>Goblins</dt><dd>Constroem, consertam e abrem espaço tirando árvores e pedras. Outro goblin vende na loja secreta.</dd></div>
+<div><dt>Loja</dt><dd>Melhorias que valem a partida inteira: dano, velocidade, alcance, armadilhas, vidas e ouro.</dd></div>
+<div><dt>Desafio</dt><dd>O jogador paga ouro para chamar um chefe. Se ele escapar, custa 5 vidas.</dd></div></dl></div>
+<div><h3>Vilões com onda marcada</h3><ol class="waves"><li><b>12</b><span>Horror do Pântano, que volta na 50</span></li><li><b>20</b><span>Colosso de Aço Ardente, que volta na 48</span></li><li><b>24</b><span>Rainha das Marés, que volta na 80</span></li><li><b>70</b><span>Senhor Infernal, que volta na 72</span></li><li><b>84</b><span>Oráculo do Vazio, que volta na 95. É ele quem abre o buraco negro, que engole torres, casas, árvores e pedras</span></li><li><b>98</b><span>Morgana, a Rainha Desolada</span></li><li><b>100</b><span>Malakor, o Implacável</span></li></ol><p class="note" style="margin-top:14px">Outros chefes no código: Arauto de Malakor, Gêmeos do Eclipse, Hidra, Rainha Insectoide, Golem de Mercúrio, Devorador de Pedra, Portal Vivo e Sombra da Alvorada. A onda deles fica nos dados do jogo, que ainda vou levantar.</p></div></div></section>
+
+<section class="band" id="modos"><h2>O que sai, o que fica e o que é refeito</h2>
+<div class="two"><div><h3>Sai do jogo</h3><ul><li><b>Vale do rio</b>, o mapa sorteado a cada partida.</li><li><b>Labirinto de torres</b>, em que as torres desenham o caminho.</li></ul><p>Os dois estão ligados à construção, ao minimapa, aos menus e ao salvamento. Vou retirar com cuidado: uma partida salva nesses mapas precisa avisar o jogador, não travar.</p><h3>Fica desligado</h3><ul><li><b>Modo online e amigos.</b> O código continua guardado. Ele aparece em 33 arquivos, então apagar agora só criaria defeito.</li></ul></div>
+<div><h3>É refeito</h3><ul><li><b>Efeitos:</b> hoje são 35 efeitos prontos, vindos de pacotes diferentes, mais os que dezenas de arquivos desenham por conta própria.</li><li><b>Cenário:</b> árvores, gramas, pedras, cercas e muros vêm de pelo menos cinco coleções. Passa a ser uma só.</li><li><b>Luz:</b> hoje é dia até a onda 24, noite da 25 à 49, dia de novo, e noite a partir da 75. Passa a ficar parada por volta das 17h30. O código já tem um jeito de travar a hora.</li></ul><p class="note">Achei um texto desatualizado: a ajuda do jogo diz que anoitece na onda 40, mas no código a noite começa na 25. Com a luz fixa, esse texto sai.</p></div></div></section>
+
+<section class="band sun" id="comecar"><h2>Ordem do trabalho</h2><ol class="steps">
+<li><h3>Receber o projeto Unity</h3><p>O repositório medieval-td tem a versão mais nova, a 0.2.3, mas já pronta para jogar. Para mudar o jogo, preciso da pasta que tem Assets, Packages e ProjectSettings dentro. Ela deve ir para um repositório privado, porque contém pacotes de arte de outras pessoas. A versão é a Unity 6000.5.6f1.</p></li>
+<li><h3>Limpar</h3><p>Tirar os dois mapas, desligar o online e conferir que uma partida normal continua funcionando do começo ao fim.</p></li>
+<li><h3>Um pedaço pronto do vale</h3><p>Uma curva da estrada com terreno, luz, árvores, uma torre, um inimigo e um efeito já no estilo final. Você aprova antes de eu repetir no resto.</p></li>
+<li><h3>Magias automáticas</h3><p>Ligar as 16 magias com as regras da tabela e testar onda por onda, porque o jogo fica mais fácil quando nenhuma é esquecida.</p></li>
+<li><h3>Mapa grande inteiro</h3><p>Vale longo primeiro, depois a espiral. Construção livre no chão plano e teste de tiros, armadilhas e caminhos nos dois.</p></li>
+<li><h3>Efeitos</h3><p>Fogo, gelo, explosão, projéteis e buraco negro primeiro. Depois veneno, raio, vento e os poderes dos heróis.</p></li>
+<li><h3>Personagens</h3><p>O traço novo vale para todos. Depois, refazer e criar os que você escolher.</p></li></ol>
+<p class="note" style="margin-top:20px">Vou usar todos os núcleos do computador em que o trabalho estiver rodando, tanto para preparar o terreno quanto para montar o jogo. O vale desta página já foi gerado assim.</p></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="efeitos.js"></script><script src="vale.js"></script><script src="personagens.js"></script>
+</body></html>
